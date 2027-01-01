@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>DexPulse ম্যাচ বোর্ড</title>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#110c1f;--panel:#1d1632;--line:#33284f;--ink:#f6f3ff;--dim:#b3a8cf;--brand:#6d3bff;--hot:#ff4560;--sun:#ffd23e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.45 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#app{max-width:520px;margin:auto;padding-bottom:96px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--brand)}
+header svg{width:34px;height:34px;flex:none}
+header h1{font-size:21px;line-height:1.1;margin:0;font-weight:800}
+header p{margin:0 0 0 auto;font-size:14px;font-weight:500}
+#hero{background:var(--brand);padding:2px 16px 22px;position:relative;overflow:hidden}
+#hero .pitch{position:absolute;inset:0;width:100%;height:100%}
+#hero>div{position:relative}
+.meta{text-align:center;font-weight:500;margin:0 0 6px}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
+.duel svg{width:min(112px,27vw);display:block;margin:0 auto 4px}
+.duel b{font-size:22px;line-height:1.1;font-weight:800;display:block}
+.clock{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.clock small{display:block;font-size:14px;font-weight:500;margin-top:6px}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--sun);color:#1b1230;font-weight:800;font-size:19px;margin-top:16px}
+.cta:active{transform:scale(.98)}
+</style>
+<header>
+<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" d="M4 4h17a16 16 0 0 1 0 32H4z"/><path fill="#6d3bff" d="M21 9 11 22h7l-3 10 11-14h-7z"/></svg>
+<h1>DexPulse</h1><p id="day"></p>
+</header>
+<section id="hero" aria-label="পরের ম্যাচ">
+<svg class="pitch" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#6133ea" d="M0 0h104v300H0zM208 0h104v300H208zM416 0h104v300H416z"/><g fill="none" stroke="#8a62ff" stroke-width="3"><path d="M260 0v300"/><circle cx="260" cy="118" r="78"/></g></svg>
+<div id="next"></div>
+</section>
+
+<style>
+#chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+#chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--panel);font-weight:600}
+#chips button[aria-pressed=true]{background:var(--ink);color:#1b1230}
+#list{padding:0 16px}
+#list h2{display:flex;align-items:center;justify-content:space-between;font-size:20px;line-height:1.2;margin:16px 0 8px;font-weight:700}
+#list h2 a{font-size:15px;font-weight:600;color:var(--sun);min-height:44px;display:flex;align-items:center}
+#list h3{font-size:16px;font-weight:600;color:var(--dim);margin:8px 0 -6px}
+.m{display:grid;grid-template-columns:66px 1fr 44px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 4px 8px 14px;margin-bottom:8px}
+.m time{font-weight:700;font-size:18px;line-height:1.1}
+.m time small{display:block;color:var(--dim);font-weight:500;font-size:14px}
+.t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;line-height:1.3;padding:2px 0}
+.t svg{width:26px;flex:none}
+.t i{margin-left:auto;font-style:normal;font-weight:800;font-size:20px}
+.star{width:44px;height:44px;display:grid;place-items:center}
+.star svg{width:24px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linejoin:round}
+.star[aria-pressed=true] svg{fill:var(--sun);stroke:var(--sun)}
+.live time{color:var(--hot)}
+.empty{text-align:center;padding:44px 20px;color:var(--dim)}
+.empty b{display:block;color:var(--ink);font-size:20px}
+.note{color:var(--dim);font-size:14px;margin:14px 0 0}
+</style>
+<nav id="chips" aria-label="League"></nav>
+<main id="list"></main>
+
+<style>
+#tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:grid;grid-template-columns:repeat(3,1fr);background:#1a1330;border-top:1px solid var(--line);padding:6px 8px 8px;z-index:3}
+#tabs button{min-height:54px;color:var(--dim);font-weight:600;font-size:14px;display:grid;justify-items:center;align-content:center;gap:2px}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#tabs button[aria-current=page]{color:var(--ink)}
+#tabs button[aria-current=page] svg{stroke:var(--sun)}
+</style>
+<nav id="tabs" aria-label="মেনু">
+<button id="tab-all" data-v="all"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>ম্যাচ</button>
+<button id="tab-live" data-v="live"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>লাইভ</button>
+<button id="tab-fav" data-v="fav"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.9 6.2.8-4.500 4.400 1.100 6.300L12 17.300 6.400 20.400l1.100-6.300L3 9.700l6.200-.8z"/></svg>আমার ম্যাচ</button>
+</nav>
+</div>
+<script>
+{
+// team: [shirt, second colour, pattern] - plain shirts in the team's colours, no crests
+const K={Leeds:['#fff','#1d55b8','t'],Everton:['#1747b0','#fff','t'],Brighton:['#0b5fd0','#fff','s'],'Man United':['#d8131f','#fff','t'],Arsenal:['#dc1220','#fff','v'],Ipswich:['#1f4fc4','#fff','v'],Liverpool:['#c20d22','#ffdf6b','t'],Coventry:['#7cc4f2','#fff','t'],Brentford:['#e0202b','#fff','s'],'Crystal Palace':['#1b4aa8','#d8202f','s'],'Nottm Forest':['#d81324','#fff','t'],Fulham:['#fff','#15151a','t'],Sunderland:['#e01a2a','#fff','s'],'Hull City':['#f5a01d','#15151a','s'],Bournemouth:['#d01224','#15151a','s'],'Aston Villa':['#7a1535','#9fd3f5','v'],Cagliari:['#b3122b','#14275c','h'],Genoa:['#14275c','#b3122b','h'],Torino:['#841c2c','#fff','t'],Venezia:['#17171c','#f08224','t'],Fiorentina:['#6a2aa6','#fff','t'],Lazio:['#8fd0f2','#fff','t'],Roma:['#9b1428','#f6b21c','t'],Frosinone:['#ffd92e','#1a4ba8','t'],'Rayo Vallecano':['#fff','#e01a2a','d'],'Atletico Madrid':['#d6182a','#fff','s'],Levante:['#173f94','#b0142c','s'],Valencia:['#fff','#15151a','t'],'Real Sociedad':['#1559b8','#fff','s'],Osasuna:['#c4142a','#142452','t'],Brest:['#e01a2a','#fff','t'],Marseille:['#fff','#35a8e0','t']};
+const SHORT={'Brighton Hove':'Brighton','Wolverhampton':'Wolves',Nottingham:'Nottm Forest',Atleti:'Atletico Madrid','Ipswich Town':'Ipswich','Coventry City':'Coventry','Leeds United':'Leeds','Venezia FC':'Venezia'};
+Object.assign(K,{Chelsea:['#1a3fb0','#fff','t'],'Man City':['#7cc4f2','#fff','t'],Tottenham:['#fff','#14275c','t'],Newcastle:['#17171c','#fff','s'],'West Ham':['#7a1535','#9fd3f5','v'],Wolves:['#f5a01d','#15151a','t'],'Real Madrid':['#fff','#d9b24c','t'],Barça:['#a51c44','#1b3f95','s'],Sevilla:['#fff','#d8131f','t'],'Real Betis':['#129a4e','#fff','s'],Villarreal:['#ffe13a','#1a4ba8','t'],Athletic:['#e01a2a','#fff','s'],Girona:['#d6182a','#fff','s'],Juventus:['#fff','#15151a','s'],Inter:['#1749b0','#15151a','s'],Milan:['#d0121f','#15151a','s'],Napoli:['#2b9fe6','#fff','t'],Atalanta:['#1b57b5','#15151a','s'],Bologna:['#b3122b','#14275c','s'],Udinese:['#fff','#15151a','s'],Bayern:['#d81324','#fff','t'],Dortmund:['#ffe11a','#15151a','t'],Leverkusen:['#e01a2a','#15151a','t'],'RB Leipzig':['#fff','#d8131f','t'],Frankfurt:['#17171c','#e01a2a','t'],PSG:['#14275c','#d8131f','t'],Lyon:['#fff','#1a3fb0','t'],Monaco:['#e01a2a','#fff','h'],Lille:['#d8131f','#14275c','t']});
+const HOME='https://dexsport.io/sports/',ORDER=['CL','PL','PD','SA','BL1','FL1'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let M=[],L={},updated=0,failed=false;
+const $=i=>document.getElementById(i),bn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const S='M18 6 4 14l6 14 6-3v29h32V25l6 3 6-14-14-8c-3 7-25 7-28 0z';
+let n=0;
+function kit(t){if(K[t])return K[t];const k=Object.keys(K).find(k=>t.includes(k)||k.includes(t));if(k)return K[k];let x=0;for(const c of t)x=(x*31+c.charCodeAt(0))%360;return [`hsl(${x} 62% 42%)`,'#fff','tsvh'[x%4]]}
+function shirt(team){const [a,b,p]=kit(team),id='k'+n++;
+ const art={t:`<path fill="${b}" d="M4 14l6 14 3-1.500L7 12.500zM60 14l-6 14-3-1.500 6-14zM18 6c3 7 25 7 28 0l-4-2c-3 5-17 5-20 0z"/>`,s:`<path fill="${b}" d="M20 0h5v60h-5zM30 0h5v60h-5zM40 0h5v60h-5z"/>`,v:`<path fill="${b}" d="M0 0h16v60H0zM48 0h16v60H48z"/>`,h:`<path fill="${b}" d="M32 0h32v60H32z"/>`,d:`<path fill="${b}" d="M14 6h12l26 46H40z"/>`}[p];
+ return `<svg viewBox="0 0 64 60" aria-hidden="true"><clipPath id="${id}"><path d="${S}"/></clipPath><g clip-path="url(#${id})"><path fill="${a}" d="M0 0h64v60H0z"/>${art}<path fill="#000" opacity=".16" d="M40 0h24v60H36c6-20 6-40 4-60z"/></g><path fill="none" stroke="#0006" stroke-width="1.500" d="${S}"/></svg>`}
+const url=u=>{try{const x=new URL(u);if(x.hostname!=='dexsport.io')return HOME;x.search='?utm_source=telegram&utm_medium=mini_app&utm_campaign=bd_group';return x.href}catch{return HOME}};
+const TZ={timeZone:'Asia/Dhaka'},dayOf=d=>d.toLocaleDateString('en-CA',TZ),dayName=d=>d.toLocaleDateString('bn-BD',{...TZ,weekday:'long',day:'numeric',month:'long'});
+const clock=d=>{const [h,m]=d.toLocaleTimeString('en-GB',{...TZ,hour:'2-digit',minute:'2-digit'}).split(':').map(Number);return [bn((h%12||12)+':'+String(m).padStart(2,'0')),h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<18?'বিকাল':h<20?'সন্ধ্যা':'রাত']};
+let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('fav')||'[]'))}catch{}
+let view='all',league='';
+const row=m=>{const on=m.s==='live',end=m.s==='end',[t,p]=clock(m.at);return `<div class="m ${on?'live':''}"><time>${on?(m.m==='HT'?'বিরতি':esc(bn(m.m||''))):end?'শেষ':t}<small>${on?'লাইভ':end?t:p}</small></time><div>${[m.h,m.a].map((x,i)=>`<div class="t">${shirt(x)}<span>${esc(x)}</span>${m.g?`<i>${esc(bn(m.g[i]??0))}</i>`:''}</div>`).join('')}</div><button class="star" data-id="${esc(m.id)}" aria-pressed="${fav.has(m.id)}" aria-label="${esc(m.h)} বনাম ${esc(m.a)} আমার ম্যাচে রাখুন"><svg viewBox="0 0 24 24"><path d="m12 3 2.800 5.900 6.200.8-4.500 4.400 1.100 6.300L12 17.300 6.400 20.400l1.100-6.300L3 9.700l6.200-.8z"/></svg></button></div>`};
+function draw(){
+ document.querySelectorAll('#tabs button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ const codes=Object.keys(L).sort((a,b)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(b)+99)%99);
+ $('chips').innerHTML=[['','সব'],...codes.map(c=>[c,L[c]])].map(([c,t])=>`<button data-c="${esc(c)}" aria-pressed="${c===league}">${esc(t)}</button>`).join('');
+ const src=M.filter(m=>(!league||m.c===league)&&(view==='live'?m.s==='live':view==='fav'?fav.has(m.id):true));
+ const days=[...new Set(src.map(m=>dayOf(m.at)))];
+ const out=days.map(d=>{const day=src.filter(m=>dayOf(m.at)===d);return (view!=='live'?`<h3>${dayName(day[0].at)}</h3>`:'')+codes.map(c=>{const g=day.filter(m=>m.c===c);return g.length?`<h2>${esc(L[c])}<a href="${esc(url(g.length===1?g[0].u:(g.find(m=>/tournaments/.test(m.u))||{u:HOME}).u))}" target="_blank" rel="noopener">Dexsport-এ bet করুন</a></h2>`+g.map(row).join(''):''}).join('')}).join('');
+ const no=!M.length?(failed?['ম্যাচ আনা যায়নি','Internet দেখে আবার খুলুন।']:updated?['আজ আর কাল বড় খেলা নেই','নতুন ম্যাচ এলে এখানে দেখা যাবে।']:['ম্যাচ আসছে…','']):view==='fav'?['এখানে কোনো ম্যাচ রাখা নেই','ম্যাচের পাশের তারায় চাপ দিলে এখানে জমা থাকবে।']:view==='live'?['এখন কোনো খেলা চলছে না','খেলা শুরু হলে score এখানে আসবে।']:['এই league-এ এখন খেলা নেই','উপরে অন্য league বেছে দেখুন।'];
+ $('list').innerHTML=(out||`<div class="empty"><b>${no[0]}</b>${no[1]}</div>`)+`<p class="note">বাংলাদেশ সময়। Score কয়েক মিনিট দেরিতে বদলাতে পারে।${updated?' শেষ বদল: '+clock(new Date(updated*1000)).reverse().join(' ')+'।':''}<br>তথ্য: football-data.org, 5DollarFootballAPI</p>`;
+}
+function hero(){
+ const now=Date.now(),m=M.find(m=>m.s==='live')||M.find(m=>m.s==='next'&&m.at>now),box=$('next');
+ if(!m){box.dataset.id='';box.innerHTML=`<p class="meta" style="padding:26px 0 8px;font-size:20px">${M.length||updated?'এখন সামনে কোনো বড় ম্যাচ নেই':'ম্যাচ বোর্ড'}</p><a class="cta" href="${url(HOME)}" target="_blank" rel="noopener">Dexsport-এ সব ম্যাচ</a>`;$('day').textContent=dayName(new Date());return}
+ const on=m.s==='live',[t,p]=clock(m.at),key=m.id+m.s+(m.g||''),s=Math.max(0,Math.floor((m.at-now)/1000));
+ if(box.dataset.id!==key){box.dataset.id=key;$('day').textContent=dayName(m.at);
+  box.innerHTML=`<p class="meta">${on?'এখন চলছে':`পরের ম্যাচ: ${p} ${t}`}, ${esc(L[m.c])}</p><div class="duel"><div>${shirt(m.h)}<b>${esc(m.h)}</b></div><div class="clock"><span id="left"></span><small id="sub"></small></div><div>${shirt(m.a)}<b>${esc(m.a)}</b></div></div><a class="cta" href="${esc(url(m.u))}" target="_blank" rel="noopener">কে জিতবে? Bet করুন</a>`}
+ $('left').textContent=on?bn((m.g||[0,0]).join(' - ')):bn([s/3600|0,(s%3600/60)|0,s%60].map(x=>String(x).padStart(2,'0')).join(':'));
+ $('sub').textContent=on?(m.m==='HT'?'বিরতি':bn(m.m||'')):'বাকি';
+}
+async function load(){
+ const who=location.hostname.split('.')[0],bust='?t='+Math.floor(Date.now()/12e4);
+ const from=location.hostname.endsWith('.github.io')?[`https://raw.githubusercontent.com/${who}/dexpulse/data/matches.json`+bust,'matches.json'+bust]:['matches.json'];
+ for(const f of from)try{
+  const r=await fetch(f);if(!r.ok)continue;const d=await r.json();
+  M=d.matches.map(m=>({...m,id:String(m.id),h:SHORT[m.h]||m.h,a:SHORT[m.a]||m.a,at:new Date(m.t)})).sort((a,b)=>a.at-b.at);
+  L={};M.forEach(m=>L[m.c]=m.l||m.c);if(league&&!L[league])league='';updated=d.updated;failed=false;draw();hero();return}catch{}
+ failed=!M.length;draw();hero();
+}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){league=b.dataset.c;draw()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;league='';draw()}};
+$('list').onclick=e=>{const b=e.target.closest('.star');if(!b)return;const i=b.dataset.id;fav.has(i)?fav.delete(i):fav.add(i);try{localStorage.setItem('fav',JSON.stringify([...fav]))}catch{}
+ if(view==='fav')draw();else b.setAttribute('aria-pressed',fav.has(i))};
+draw();hero();load();setInterval(hero,1000);setInterval(()=>document.hidden||load(),12e4);
+document.addEventListener('visibilitychange',()=>document.hidden||load());
+addEventListener('load',()=>{const w=window.Telegram?.WebApp;if(!w?.initData)return;w.ready();w.expand();try{w.setHeaderColor('#6d3bff');w.setBackgroundColor('#110c1f')}catch{}
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href^=http]');if(a){e.preventDefault();w.openLink(a.href)}})});
+}
+</script>
+</body>
+</html>
