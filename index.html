@@ -117,7 +117,7 @@ header p{margin:0 0 0 auto;font-size:14px;font-weight:500}
 const K={Leeds:['#fff','#1d55b8','t'],Everton:['#1747b0','#fff','t'],Brighton:['#0b5fd0','#fff','s'],'Man United':['#d8131f','#fff','t'],Arsenal:['#dc1220','#fff','v'],Ipswich:['#1f4fc4','#fff','v'],Liverpool:['#c20d22','#ffdf6b','t'],Coventry:['#7cc4f2','#fff','t'],Brentford:['#e0202b','#fff','s'],'Crystal Palace':['#1b4aa8','#d8202f','s'],'Nottm Forest':['#d81324','#fff','t'],Fulham:['#fff','#15151a','t'],Sunderland:['#e01a2a','#fff','s'],'Hull City':['#f5a01d','#15151a','s'],Bournemouth:['#d01224','#15151a','s'],'Aston Villa':['#7a1535','#9fd3f5','v'],Cagliari:['#b3122b','#14275c','h'],Genoa:['#14275c','#b3122b','h'],Torino:['#841c2c','#fff','t'],Venezia:['#17171c','#f08224','t'],Fiorentina:['#6a2aa6','#fff','t'],Lazio:['#8fd0f2','#fff','t'],Roma:['#9b1428','#f6b21c','t'],Frosinone:['#ffd92e','#1a4ba8','t'],'Rayo Vallecano':['#fff','#e01a2a','d'],'Atletico Madrid':['#d6182a','#fff','s'],Levante:['#173f94','#b0142c','s'],Valencia:['#fff','#15151a','t'],'Real Sociedad':['#1559b8','#fff','s'],Osasuna:['#c4142a','#142452','t'],Brest:['#e01a2a','#fff','t'],Marseille:['#fff','#35a8e0','t']};
 const SHORT={'Brighton Hove':'Brighton','Wolverhampton':'Wolves',Nottingham:'Nottm Forest',Atleti:'Atletico Madrid','Ipswich Town':'Ipswich','Coventry City':'Coventry','Leeds United':'Leeds','Venezia FC':'Venezia'};
 Object.assign(K,{Chelsea:['#1a3fb0','#fff','t'],'Man City':['#7cc4f2','#fff','t'],Tottenham:['#fff','#14275c','t'],Newcastle:['#17171c','#fff','s'],'West Ham':['#7a1535','#9fd3f5','v'],Wolves:['#f5a01d','#15151a','t'],'Real Madrid':['#fff','#d9b24c','t'],Barça:['#a51c44','#1b3f95','s'],Sevilla:['#fff','#d8131f','t'],'Real Betis':['#129a4e','#fff','s'],Villarreal:['#ffe13a','#1a4ba8','t'],Athletic:['#e01a2a','#fff','s'],Girona:['#d6182a','#fff','s'],Juventus:['#fff','#15151a','s'],Inter:['#1749b0','#15151a','s'],Milan:['#d0121f','#15151a','s'],Napoli:['#2b9fe6','#fff','t'],Atalanta:['#1b57b5','#15151a','s'],Bologna:['#b3122b','#14275c','s'],Udinese:['#fff','#15151a','s'],Bayern:['#d81324','#fff','t'],Dortmund:['#ffe11a','#15151a','t'],Leverkusen:['#e01a2a','#15151a','t'],'RB Leipzig':['#fff','#d8131f','t'],Frankfurt:['#17171c','#e01a2a','t'],PSG:['#14275c','#d8131f','t'],Lyon:['#fff','#1a3fb0','t'],Monaco:['#e01a2a','#fff','h'],Lille:['#d8131f','#14275c','t']});
-const V='14516c5e4e';
+const V='26c7af8df4';
 Object.assign(K,{Australia:['#ffd400','#0b6b3a','t'],'New Zealand':['#17171c','#fff','t'],India:['#1f6fd6','#ff8a1f','t'],'Sri Lanka':['#14337d','#f6c21c','t'],Bangladesh:['#0b6b46','#e01a2a','t'],Pakistan:['#0f7a45','#fff','t'],England:['#14275c','#d8131f','t'],'South Africa':['#0c6a47','#ffcf2b','t'],Zimbabwe:['#d81324','#ffd400','t'],'West Indies':['#7a1030','#f6c21c','t'],Afghanistan:['#1559b8','#d8131f','t'],Ireland:['#1c8a4e','#14275c','t'],'Sydney Sixers':['#e6007e','#17171c','t'],'Sydney Thunder':['#7bd32a','#17171c','t'],'Perth Scorchers':['#f5821f','#17171c','t'],'Brisbane Heat':['#1aa7a0','#e6007e','t'],'Hobart Hurricanes':['#5b2d90','#fff','t'],'Melbourne Stars':['#0b8a3e','#fff','t'],'Melbourne Renegades':['#d8131f','#17171c','t'],'Adelaide Strikers':['#1c9be0','#14275c','t']});
 const HOME='https://dexsport.io/sports/',ORDER=['CL','PL','PD','SA','BL1','FL1'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -157,8 +157,9 @@ function draw(){
 }
 function hero(){
  const cr=view==='cric',now=Date.now(),box=$('next');
- const P=view==='live'?[...M].sort((a,b)=>(b.b||0)-(a.b||0)):M.filter(m=>view==='fav'||(m.k||'f')===KIND[view]).sort((a,b)=>cr?(b.b-a.b):0);
- const m=M.find(m=>m.id===pick)||P.find(m=>m.s==='live')||P.find(m=>m.s==='next'&&m.at>now);
+ const Q=league?M.filter(m=>(view==='more'?m.sp:m.c)===league):M;
+ const P=view==='live'?[...Q].sort((a,b)=>(b.b||0)-(a.b||0)):Q.filter(m=>view==='fav'||(m.k||'f')===KIND[view]).sort((a,b)=>cr?(b.b-a.b):0);
+ const m=M.find(m=>m.id===pick)||P.find(m=>m.s==='live')||P.find(m=>m.s==='next'&&m.at>now)||(league?P.find(m=>m.s==='end'):undefined);
  document.querySelectorAll('.m').forEach(e=>e.classList.toggle('on',!!m&&e.dataset.row===m.id));
  if(!m){box.dataset.id='';box.innerHTML=`<p class="meta" style="padding:26px 0 8px;font-size:20px">${M.length||updated?'এখন সামনে কোনো বড় ম্যাচ নেই':'ম্যাচ বোর্ড'}</p><a class="cta" href="${url(HOME)}" target="_blank" rel="noopener">Dexsport-এ সব ম্যাচ</a>`;$('day').textContent=dayName(new Date());return}
  const on=m.s==='live',end=m.s==='end',c=m.k==='c',[t,p]=clock(m.at),s=Math.max(0,Math.floor((m.at-now)/1000)),key=[m.id,m.s,m.g,m.n,m.o,m.ot].join('|');
@@ -180,7 +181,7 @@ async function load(){
  failed=!M.length;draw();hero();
 }
 $('again').onclick=async()=>{$('again').classList.add('on');await Promise.all([load(),new Promise(r=>setTimeout(r,700))]);$('again').classList.remove('on')};
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){league=b.dataset.c;draw()}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){league=b.dataset.c;pick='';draw();hero()}};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;league='';pick='';draw();hero();scrollTo(0,0)}};
 $('list').onclick=e=>{const g=e.target.closest('.go');if(g){pick=g.dataset.id;hero();try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light')}catch{}scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
  const b=e.target.closest('.star');if(!b)return;const i=b.dataset.id;fav.has(i)?fav.delete(i):fav.add(i);try{localStorage.setItem('fav',JSON.stringify([...fav]))}catch{}
