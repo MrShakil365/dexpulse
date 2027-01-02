@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Match XI</title>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap">
+<style>
+:root{--chalk:#f3f5ec;--card:#fff;--ink:#10261a;--dim:#55695d;--line:#d5dccf;--turf:#1c7a43;--turf2:#1f8449;--live:#c8281e;--home:#fff;--away:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--chalk);color:var(--ink);color-scheme:light;font:500 17px/1.4 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+#app{max-width:560px;margin:auto;padding-bottom:40px}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+header svg{width:30px;height:30px}
+h1{font-size:25px;line-height:1;margin:0;font-weight:800}
+header p{margin:0 0 0 auto;color:var(--dim)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;position:sticky;top:0;background:var(--chalk);z-index:2;scrollbar-width:none}
+#chips button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600}
+#chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ic{display:flex}.ic svg{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1px #0002}
+main{padding:0 16px}
+h2{font-size:18px;color:var(--dim);font-weight:600;margin:14px 0 6px}
+h3{display:flex;align-items:center;gap:8px;font-size:21px;line-height:1.2;margin:10px 0 8px;font-weight:700}
+.m{width:100%;text-align:left;display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-bottom:8px}
+.m:active{background:#e9eee2}
+.m time{font-weight:700;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+.m time small{display:block;font-size:14px;font-weight:500;color:var(--dim)}
+.on time,.on .s{color:var(--live)}
+.t{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600;padding:2px 0}
+.t svg{width:24px;height:26px;flex:none}
+.s{font-weight:700;font-size:20px;text-align:right;font-variant-numeric:tabular-nums;line-height:1.55}
+.xi{grid-column:2/4;font-size:14px;color:var(--turf);font-weight:600}
+.none{text-align:center;color:var(--dim);padding:50px 20px}.none b{display:block;color:var(--ink);font-size:21px}
+#back{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;font-weight:600;font-size:18px}
+#back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.top{text-align:center;padding:0 16px 14px}
+.top>p{margin:0 0 8px;color:var(--dim)}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:start}
+.duel>div>svg{width:64px;height:70px;display:block;margin:0 auto 4px}
+.duel b{display:block;font-size:22px;line-height:1.1;font-weight:700}
+.duel span.pos{color:var(--dim);font-size:16px}
+.clock{font-size:clamp(28px,9vw,44px);font-weight:800;line-height:1;padding-top:16px;font-variant-numeric:tabular-nums}
+.clock small{display:block;font-size:17px;font-weight:600;margin-top:5px}
+.live .clock small{color:var(--live)}
+.story{display:grid;grid-template-columns:1fr 20px 1fr;gap:8px;margin-top:12px;font-size:16px;line-height:1.35}
+.story div:first-child{text-align:right}.story div:last-child{text-align:left}
+.story p{margin:0 0 2px}.story svg{width:18px;height:18px;margin:2px auto}
+.field{position:relative;width:100%;background:repeating-linear-gradient(var(--turf) 0 9%,var(--turf2) 9% 18%);color:#fff;overflow:hidden}
+.field>svg{position:absolute;inset:0;width:100%;height:100%}
+.side{position:relative;display:flex;justify-content:space-between;align-items:baseline;padding:8px 14px;font-weight:700;font-size:18px}
+.side span{font-variant-numeric:tabular-nums}
+.half{position:relative;display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-height:330px;padding:4px 2px}
+.line{display:flex;justify-content:space-around}
+.p{flex:1;text-align:center;font-size:14.500px;line-height:1.12;font-weight:600;padding:0 2px;overflow-wrap:anywhere;text-shadow:0 1px 2px #0a3a1ecc}
+.p i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 3px;border-radius:50%;background:var(--home);color:var(--ink);font-style:normal;font-weight:700;font-size:16px;text-shadow:none;position:relative}
+.away .p i{background:var(--away)}
+.p i u{position:absolute;right:-7px;top:-5px;width:17px;height:17px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;line-height:17px;text-decoration:none}
+.note{padding:12px 16px;margin:0 16px 12px;border-radius:12px;background:#e3eadb;font-weight:600}
+.bench{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px}
+.bench h4{margin:0 0 4px;font-size:18px;font-weight:700}
+.bench p{margin:0;display:grid;grid-template-columns:26px 1fr;font-size:16px;padding:2px 0}
+.bench p span{color:var(--dim);font-variant-numeric:tabular-nums}
+.bench .out{grid-column:1/-1;margin-top:4px}
+.t svg,.duel>div>svg,.story svg{filter:drop-shadow(0 0 .7px #10261a) drop-shadow(0 0 .7px #10261a)}
+header h1,header p{white-space:nowrap}
+footer{padding:18px 16px;font-size:14px;color:var(--dim)}footer a{color:inherit}
+@media (max-width:359px){header p{font-size:15px}.p{font-size:13px}.p i{width:28px;height:28px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1c7a43"/><g fill="#fff"><circle cx="16" cy="25" r="2.600"/><circle cx="8" cy="18" r="2.600"/><circle cx="16" cy="17" r="2.600"/><circle cx="24" cy="18" r="2.600"/><circle cx="11.500" cy="9" r="2.600"/></g><circle cx="20.500" cy="9" r="2.600" fill="#ffd84a"/></svg><h1>Match XI</h1><p id="day"></p></header>
+<nav id="chips" aria-label="League"></nav>
+<main id="list"></main>
+<section id="one" hidden></section>
+<footer>Football data by <a href="https://5dollarfootballapi.com" target="_blank" rel="noopener">5DollarFootballAPI</a>. Football data provided by the <a href="https://www.football-data.org" target="_blank" rel="noopener">Football-Data.org</a> API. Lineups: <a href="https://sports.bzzoiro.com" target="_blank" rel="noopener">BSD</a>. Not connected with any league or club.</footer>
+</div>
+<script>
+const K={Leeds:['#fff','#1d55b8','t'],Everton:['#1747b0','#fff','t'],Brighton:['#0b5fd0','#fff','s'],'Man United':['#d8131f','#fff','t'],Arsenal:['#dc1220','#fff','v'],Ipswich:['#1f4fc4','#fff','v'],Liverpool:['#c20d22','#ffdf6b','t'],Coventry:['#7cc4f2','#fff','t'],Brentford:['#e0202b','#fff','s'],'Crystal Palace':['#1b4aa8','#d8202f','s'],'Nottm Forest':['#d81324','#fff','t'],Fulham:['#fff','#15151a','t'],Sunderland:['#e01a2a','#fff','s'],'Hull City':['#f5a01d','#15151a','s'],Bournemouth:['#d01224','#15151a','s'],'Aston Villa':['#7a1535','#9fd3f5','v'],Cagliari:['#b3122b','#14275c','h'],Genoa:['#14275c','#b3122b','h'],Torino:['#841c2c','#fff','t'],Venezia:['#17171c','#f08224','t'],Fiorentina:['#6a2aa6','#fff','t'],Lazio:['#8fd0f2','#fff','t'],Roma:['#9b1428','#f6b21c','t'],Frosinone:['#ffd92e','#1a4ba8','t'],'Rayo Vallecano':['#fff','#e01a2a','d'],'Atletico Madrid':['#d6182a','#fff','s'],Levante:['#173f94','#b0142c','s'],Valencia:['#fff','#15151a','t'],'Real Sociedad':['#1559b8','#fff','s'],Osasuna:['#c4142a','#142452','t'],Brest:['#e01a2a','#fff','t'],Marseille:['#fff','#35a8e0','t']};
+const SHORT={'Brighton Hove':'Brighton','Wolverhampton':'Wolves',Nottingham:'Nottm Forest',Atleti:'Atletico Madrid','Ipswich Town':'Ipswich','Coventry City':'Coventry','Leeds United':'Leeds','Venezia FC':'Venezia'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i),bn=s=>String(s);
+function kit(t){if(K[t])return K[t];const k=Object.keys(K).find(k=>t.includes(k)||k.includes(t));if(k)return K[k];let x=0;for(const c of t)x=(x*31+c.charCodeAt(0))%360;return [`hsl(${x} 62% 42%)`,'#fff','tsvh'[x%4]]}
+// our own badge: one shield for every team, in its colours, with its three letters; no club's real crest
+const SH='M32 3c9 5 17 7 26 7v24c0 16-10 26-26 33C16 60 6 50 6 34V10c9 0 17-2 26-7z';let n=0;const bad=new Set();
+// a picture that does not load gives way to the badge
+document.addEventListener('error',e=>{const p=e.target.dataset?.pic;if(p&&!bad.has(p)){bad.add(p);$('next').dataset.id='';draw();hero()}},true);
+const bright=c=>{const m=/^#(.)(.)(.)$/.exec(c),x=m?'#'+m[1]+m[1]+m[2]+m[2]+m[3]+m[3]:c;if(x[0]!=='#')return 0;const v=parseInt(x.slice(1),16);return (v>>16)*.3+(v>>8&255)*.59+(v&255)*.11};
+const code=t=>{if(CODE[t]||CODE[t.replace('St. ','St ')])return CODE[t]||CODE[t.replace('St. ','St ')];const w=t.replace(/[^A-Za-z\u00c0-\u024f ]/g,'').split(/\s+/).filter(x=>x&&x!=='Women');return (w.length>1?w.map(x=>x[0]).join('').slice(0,3):(w[0]||'?').slice(0,3)).toUpperCase()};
+function badge(team,letters,pic){if(/^logos\/[a-z0-9-]+\.png$/.test(pic||'')&&!bad.has(pic))return `<span class="lg${pic.startsWith('logos/c-')?' full':''}"><img src="${pic}" alt="" data-pic="${pic}"></span>`;
+ const [a,b]=kit(team),id='s'+n++,c=letters||code(team),ink=bright(b)>150?'#17122b':'#fff';
+ return `<svg viewBox="0 0 64 70" aria-hidden="true"><clipPath id="${id}"><path d="${SH}"/></clipPath><g clip-path="url(#${id})"><path fill="${a}" d="M0 0h64v70H0z"/><path fill="#fff" opacity=".14" d="M0 0h32v70H0z"/><path fill="${b}" d="M0 23h64v22H0z"/></g><path fill="none" stroke="#fff" stroke-width="3" d="${SH}"/><text x="32" y="40.500" text-anchor="middle" font-size="${c.length>3?15:19}" font-weight="800" fill="${ink}">${esc(c)}</text></svg>`}
+const TZ={timeZone:'Asia/Dhaka'},dayOf=d=>d.toLocaleDateString('en-CA',TZ),dayName=d=>d.toLocaleDateString('en-GB',{...TZ,weekday:'long',day:'numeric',month:'long'});
+const clock=d=>{const [h,m]=d.toLocaleTimeString('en-GB',{...TZ,hour:'2-digit',minute:'2-digit'}).split(':').map(Number);return [bn((h%12||12)+':'+String(m).padStart(2,'0')),h<12?'AM':'PM']};
+const CODE={};`Atlanta Hawks,ATL,c8102e,fdb927|Boston Celtics,BOS,007a33,fff|Brooklyn Nets,BKN,111,fff|Charlotte Hornets,CHA,1d1160,00788c|Chicago Bulls,CHI,ce1141,111|Cleveland Cavaliers,CLE,860038,fdbb30|Dallas Mavericks,DAL,00538c,b8c4ca|Denver Nuggets,DEN,0e2240,fec524|Detroit Pistons,DET,1d42ba,c8102e|Golden State Warriors,GSW,1d428a,ffc72c|Houston Rockets,HOU,ce1141,fff|Indiana Pacers,IND,002d62,fdbb30|Los Angeles Clippers,LAC,c8102e,1d428a|Los Angeles Lakers,LAL,552583,fdb927|Memphis Grizzlies,MEM,5d76a9,12173f|Miami Heat,MIA,98002e,f9a01b|Milwaukee Bucks,MIL,00471b,eee1c6|Minnesota Timberwolves,MIN,0c2340,78be20|New Orleans Pelicans,NOP,0c2340,c8102e|New York Knicks,NYK,006bb6,f58426|Oklahoma City Thunder,OKC,007ac1,ef3b24|Orlando Magic,ORL,0077c0,fff|Philadelphia 76ers,PHI,006bb6,ed174c|Phoenix Suns,PHX,1d1160,e56020|Portland Trail Blazers,POR,e03a3e,111|Sacramento Kings,SAC,5a2d81,fff|San Antonio Spurs,SAS,111,c4ced4|Toronto Raptors,TOR,ce1141,111|Utah Jazz,UTA,002b5c,f9a01b|Washington Wizards,WAS,002b5c,e31837|Anaheim Ducks,ANA,111,f47a38|Boston Bruins,BOS,fcb514,111|Buffalo Sabres,BUF,003087,ffb81c|Calgary Flames,CGY,d2001c,faaf19|Carolina Hurricanes,CAR,cc0000,111|Chicago Blackhawks,CHI,cf0a2c,fff|Colorado Avalanche,COL,6f263d,236192|Columbus Blue Jackets,CBJ,002654,ce1126|Dallas Stars,DAL,006847,fff|Detroit Red Wings,DET,ce1126,fff|Edmonton Oilers,EDM,041e42,ff4c00|Florida Panthers,FLA,041e42,c8102e|Los Angeles Kings,LAK,111,a2aaad|Minnesota Wild,MIN,154734,ddcba4|Montréal Canadiens,MTL,af1e2d,192168|Nashville Predators,NSH,ffb81c,041e42|New Jersey Devils,NJD,ce1126,111|New York Islanders,NYI,00539b,f47d30|New York Rangers,NYR,0038a8,ce1126|Ottawa Senators,OTT,111,c52032|Philadelphia Flyers,PHI,f74902,111|Pittsburgh Penguins,PIT,111,fcb514|San Jose Sharks,SJS,006d75,111|Seattle Kraken,SEA,001628,99d9d9|St Louis Blues,STL,002f87,fcb514|Tampa Bay Lightning,TBL,002868,fff|Toronto Maple Leafs,TOR,00205b,fff|Utah Mammoth,UTA,111,71afe5|Vancouver Canucks,VAN,00205b,00843d|Vegas Golden Knights,VGK,b4975a,333f42|Washington Capitals,WSH,041e42,c8102e|Winnipeg Jets,WPG,041e42,7b303e`.split('|').forEach(r=>{const [n,c,a,b]=r.split(',');CODE[n]=c;K[n]=['#'+a,'#'+b,'t']});
+const two=x=>String(x).padStart(2,'0'),ms=e=>two(e/60|0)+':'+two(e%60);
+const mins=m=>{if(m.m==='HT')return 'HT';const now=Date.now()/1000;
+ if(m.ck){const e=Math.max(0,Math.floor(now-m.ck)),end=m.hf===2?5400:2700;return e<end?ms(e):end/60+(e-end<900?'+'+ms(e-end):'+')}
+ const x=/^~?(\d{1,3})'$/.exec(m.m||'');if(!x||!updated)return m.m||'';
+ const was=+x[1],cap=was<=45?45:was<=90?90:120,t=was+Math.min(12,Math.max(0,Math.floor((now-updated)/60)));return t>cap?cap+"'+":t+"'"};
+const star=(x,y,s,f)=>`<path fill="${f}" transform="translate(${x} ${y}) scale(${s})" d="M0-5 1.500-1.600 5-1.500 2.300.9 3.200 4.400 0 2.400-3.200 4.400-2.300.9-5-1.500-1.500-1.600z"/>`;
+const bars=(a,b,c,v)=>v?`<path fill="${a}" d="M0 0h8v24H0z"/><path fill="${b}" d="M8 0h8v24H8z"/><path fill="${c}" d="M16 0h8v24h-8z"/>`:`<path fill="${a}" d="M0 0h24v8H0z"/><path fill="${b}" d="M0 8h24v8H0z"/><path fill="${c}" d="M0 16h24v8H0z"/>`;
+const jack='<path fill="#fff" d="M4 4h9v8H4z"/><path stroke="#c8102e" stroke-width="2" d="M8.500 3v9M3 8h10"/>';
+const F={England:'<path fill="#fff" d="M0 0h24v24H0z"/><path fill="#ce1124" d="M9.500 0h5v24h-5z"/><path fill="#ce1124" d="M0 9.500h24v5H0z"/>',
+Spain:'<path fill="#c60b1e" d="M0 0h24v24H0z"/><path fill="#ffc400" d="M0 6.500h24v11H0z"/>',Italy:bars('#009246','#fff','#ce2b37',1),Germany:bars('#111','#d00','#ffce00'),France:bars('#0a2a8c','#fff','#ef4135',1),
+India:bars('#ff9933','#fff','#138808')+'<circle cx="12" cy="12" r="2.700" fill="none" stroke="#000080" stroke-width="1.200"/>',
+Bangladesh:'<path fill="#006a4e" d="M0 0h24v24H0z"/><circle cx="11.500" cy="12" r="6" fill="#f42a41"/>',
+Pakistan:'<path fill="#fff" d="M0 0h6v24H0z"/><path fill="#01411c" d="M6 0h18v24H6z"/><circle cx="14" cy="12.500" r="5" fill="#fff"/><circle cx="15.800" cy="11.200" r="4.400" fill="#01411c"/>'+star(17.5,9,.4,'#fff'),
+Australia:'<path fill="#00247d" d="M0 0h24v24H0z"/>'+jack+star(9,17.5,.65,'#fff')+star(17.5,6.5,.45,'#fff')+star(15,12.5,.45,'#fff')+star(20,11.5,.45,'#fff')+star(17.5,18,.45,'#fff'),
+'New Zealand':'<path fill="#00247d" d="M0 0h24v24H0z"/>'+jack+[[17.5,6],[14.5,12],[20.2,11],[17.5,18]].map(([x,y])=>star(x,y,.6,'#fff')+star(x,y,.4,'#c8102e')).join(''),
+'South Africa':'<path fill="#e03c31" d="M0 0h24v12H0z"/><path fill="#001489" d="M0 12h24v12H0z"/><path fill="none" stroke="#fff" stroke-width="8.500" d="M0 1l11 11L0 23M10 12h14"/><path fill="#ffb81c" d="M0 4.500 7.500 12 0 19.500z"/><path fill="none" stroke="#007749" stroke-width="5" d="M0 1l11 11L0 23M10 12h14"/><path fill="#111" d="M0 7 5 12 0 17z"/>',
+Zimbabwe:['#319208','#ffd200','#de2010','#111','#de2010','#ffd200','#319208'].map((c,i)=>`<path fill="${c}" d="M0 ${i*3.43}h24v3.500H0z"/>`).join('')+'<path fill="#fff" d="M0 1 11 12 0 23z"/>'+star(5,12,.7,'#de2010'),
+'Sri Lanka':'<path fill="#ffb700" d="M0 0h24v24H0z"/><path fill="#00534e" d="M2 3h4v18H2z"/><path fill="#eb7400" d="M6 3h4v18H6z"/><path fill="#8d153a" d="M11 3h11v18H11z"/>'+star(16.5,12,.9,'#ffb700'),
+cup:'<path fill="#2a2147" d="M0 0h24v24H0z"/><path fill="#ffd23e" d="M8 5h8v5a4 4 0 0 1-3 3.900V16h2.500v2.500h-7V16H11v-2.100A4 4 0 0 1 8 10z"/><path fill="none" stroke="#ffd23e" stroke-width="1.400" d="M8 6.500H5.200c0 3 1 4.500 3.300 4.700M16 6.500h2.800c0 3-1 4.500-3.300 4.700"/>',
+bat:'<path fill="#1f8a5b" d="M0 0h24v24H0z"/><path stroke="#ffe0a3" stroke-width="4.500" stroke-linecap="round" d="m9 15 5-5"/><path stroke="#fff" stroke-width="1.800" stroke-linecap="round" d="m15.500 8.500 2.500-2.500"/><circle cx="16.500" cy="16" r="2.500" fill="#e5383b"/>',
+Basketball:'<path fill="#f0812b" d="M0 0h24v24H0z"/><path fill="none" stroke="#3b1a06" stroke-width="1.500" d="M12 0v24M0 12h24M4 1.500c5 6 5 15 0 21M20 1.500c-5 6-5 15 0 21"/>',
+NHL:'<path fill="#dff1ff" d="M0 0h24v24H0z"/><path fill="none" stroke="#1b2a49" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M17 4.500 11.500 16H6.500"/><ellipse cx="16.500" cy="17.500" rx="3" ry="1.700" fill="#111"/>',
+Tennis:'<path fill="#cfe83a" d="M0 0h24v24H0z"/><path fill="none" stroke="#fff" stroke-width="2" d="M4 1c6 7 6 15 0 22M20 1c-6 7-6 15 0 22"/>',
+'Dota 2':'<path fill="#7a1f2b" d="M0 0h24v24H0z"/><path stroke="#fff" stroke-width="1.900" stroke-linecap="round" d="m6.500 6 10 11M17.500 6l-10 11M14 17.500l4-3.500M10 17.500 6 14"/>',
+CS2:'<path fill="#24304a" d="M0 0h24v24H0z"/><g fill="none" stroke="#ffb23e" stroke-width="1.700"><circle cx="12" cy="12" r="5"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></g>'};
+const HOMEOF={PL:'England',ELC:'England',PD:'Spain',SA:'Italy',BL1:'Germany',FL1:'France','Big Bash':'Australia','Super Smash':'New Zealand',CSA:'South Africa',SA20:'South Africa','Vijay Hazare':'India',Ranji:'India','Indian Premier':'India','Syed Mushtaq':'India','Bangladesh Premier':'Bangladesh','Pakistan Super':'Pakistan','Sheffield Shield':'Australia'};
+const icon=c=>{const s=String(c);let a;if(F[s])a=[s];else if(s.startsWith('x:'))a=[s.split(':')[1]];
+ else if(s.startsWith('c:')){const n=s.slice(2);a=Object.keys(F).filter(k=>n.includes(k)).sort((x,y)=>n.indexOf(x)-n.indexOf(y)).slice(0,2);if(!a.length)a=Object.keys(HOMEOF).filter(k=>k.length>3&&n.includes(k)||k.length===3&&n.startsWith(k+' ')).map(k=>HOMEOF[k]).slice(0,1);if(!a.length)a=['bat']}
+ else a=[HOMEOF[s]||'cup'];
+ return `<span class="ic" aria-hidden="true">${a.map(k=>`<svg viewBox="0 0 24 24">${F[k]||F.cup}</svg>`).join('')}</span>`};
+const story=m=>{if(!m.gl||!m.gl.length)return '';const side=i=>{const by=new Map();m.gl.filter(x=>x[0]===i).forEach(([,n,t],k)=>{const q=n||'Goal'+(t?'':k);by.set(q,[...(by.get(q)||[]),t].filter(Boolean))});
+ return [...by].map(([n,t])=>`<p>${esc(n.replace(/^Goal\d+$/,'Goal'))} <b>${esc(t.join(', '))}</b></p>`).join('')};
+ return `<div class="story"><div>${side(0)}</div><svg viewBox="0 0 24 24" role="img" aria-label="Goals"><circle cx="12" cy="12" r="11" fill="#fff"/><path fill="#1b1230" d="m12 7.500 4.300 3.100-1.600 5H9.300l-1.600-5zM12 1l3 2.200-3 2.200-3-2.200zM22.500 9.500 22 14l-3-1.500.2-3.400zM1.500 9.500 2 14l3-1.500-.2-3.400zM6.500 20.500l1-3.200 3 1.200v3.800zM17.500 20.500l-1-3.200-3 1.200v3.800z"/></svg><div>${side(1)}</div></div>`};
+const nth=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+const V='c8be309770',ORDER=['CL','PL','PD','SA','BL1','FL1'];
+let M=[],L={},updated=0,failed=false,league='',pick='',shown='';
+const crest=(team,letters)=>badge(team,letters,'');
+const row=m=>{const on=m.s==='live',end=m.s==='end',[t,p]=clock(m.at);return `<button class="m ${on?'on':''}" data-id="${esc(m.id)}"><time>${on?`<span data-ck="${esc(m.id)}">${esc(mins(m))}</span>`:end?'FT':t}<small>${on?'Live':end?t+' '+p:p}</small></time><div><div class="t">${crest(m.h,m.hc)}${esc(m.h)}</div><div class="t">${crest(m.a,m.ac)}${esc(m.a)}</div></div><div class="s">${m.g?`${esc(m.g[0])}<br>${esc(m.g[1])}`:''}</div>${m.ln?`<div class="xi">${m.ln.st==='confirmed'?'Lineups are out':'Predicted lineups'}</div>`:''}</button>`};
+function list(){
+ const codes=Object.keys(L).sort((a,b)=>(ORDER.indexOf(a)+99)%99-(ORDER.indexOf(b)+99)%99||L[a].localeCompare(L[b]));
+ $('chips').innerHTML=[['','All'],...codes.map(c=>[c,L[c]])].map(([c,t])=>`<button data-c="${esc(c)}" aria-pressed="${c===league}">${c?icon(c):''}${esc(t)}</button>`).join('');
+ const src=league?M.filter(m=>m.c===league):M,days=[...new Set(src.map(m=>dayOf(m.at)))];
+ $('list').innerHTML=days.map(d=>{const day=src.filter(m=>dayOf(m.at)===d);return `<h2>${dayName(day[0].at)}</h2>`+codes.map(c=>{const g=day.filter(m=>m.c===c);return g.length?`<h3>${icon(c)}${esc(L[c])}</h3>`+g.map(row).join(''):''}).join('')}).join('')||`<div class="none"><b>${failed?'Could not load matches':updated?'No big matches today or tomorrow':'Loading matches…'}</b>${failed?'Check your internet and open again.':updated?'New matches will show up here.':''}</div>`;
+}
+// our own drawing of a team: keeper at the back, one line for every number in the formation
+const last=n=>{const w=String(n).trim().split(/\s+/);return w.length<2?w[0]:/^(de|da|di|dos|van|der|den|von|el|al|le|la|ter|mac|st\.?)$/i.test(w[w.length-2])?w.slice(-2).join(' '):w[w.length-1]};
+const man=p=>`<div class="p"><i>${esc(p[1]||'')}${p[3]?'<u title="Captain">C</u>':''}</i>${esc(last(p[0]))}</div>`;
+const lines=t=>{const f=String(t.f||'').split('-').map(Number).filter(x=>x>0),xi=t.xi;const shape=f.reduce((a,b)=>a+b,0)===xi.length-1?f:['D','M','F'].map(k=>xi.slice(1).filter(p=>p[2]===k).length).filter(Boolean);
+ const s=shape.reduce((a,b)=>a+b,0)===xi.length-1?shape:[4,3,3],out=[[xi[0]]];let i=1;for(const k of s){out.push(xi.slice(i,i+k));i+=k}return out.filter(x=>x.length)};
+const team=(t,name,away)=>{let r=lines(t).map(l=>`<div class="line">${(away?[...l].reverse():l).map(man).join('')}</div>`);if(away)r.reverse();const head=`<div class="side"><b>${esc(name)}</b><span>${esc(t.f||'')}</span></div>`,h=`<div class="half">${r.join('')}</div>`;return `<div class="${away?'away':'home'}">${away?h+head:head+h}</div>`};
+const pitch='<svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#ffffff59" stroke-width="1.500" ><path vector-effect="non-scaling-stroke" d="M3 2h94v196H3zM3 100h94M26 2v28h48V2M38 2v10h24V2M26 198v-28h48v28M38 198v-10h24v10"/><ellipse vector-effect="non-scaling-stroke" cx="50" cy="100" rx="15" ry="14"/></g></svg>';
+const subs=(t,n)=>`<div><h4>${esc(n)} bench</h4>${t.b.length?t.b.map(p=>`<p><span>${esc(p[1]||'')}</span>${esc(p[0])}</p>`).join(''):'Not given'}</div>`;
+function one(){
+ const m=M.find(m=>m.id===pick);const open=!!m;$('one').hidden=!open;$('list').hidden=open;$('chips').hidden=open;$('chips').style.display=open?'none':'';
+ try{const b=window.Telegram?.WebApp?.BackButton;b&&(open?b.show():b.hide())}catch{}
+ if(!m){shown='';return}
+ const on=m.s==='live',end=m.s==='end',key=JSON.stringify([m.id,m.s,m.g,m.gl,m.hp,m.ap,m.ln]),n=m.ln,[t,p]=clock(m.at);
+ if(shown!==key){shown=key;const pos=x=>x?`<span class="pos">${esc(nth(+x[0]))}, ${esc(x[1])} pts</span>`:'';
+  $('one').innerHTML=`<button id="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>All matches</button><div class="top ${on?'live':''}"><p>${esc(L[m.c])}, ${dayOf(m.at)===dayOf(new Date())?'today':dayName(m.at)} ${t} ${p}</p><div class="duel"><div>${crest(m.h,m.hc)}<b>${esc(m.h)}</b>${pos(m.hp)}</div><div class="clock"><span id="left"></span><small id="sub"></small></div><div>${crest(m.a,m.ac)}<b>${esc(m.a)}</b>${pos(m.ap)}</div></div>${story(m)}</div>`+
+  (n?`${n.st==='confirmed'?'':'<div class="note">This is a prediction. The official lineups usually come about an hour before kick-off.</div>'}<div class="field">${pitch}${team(n.h,m.h,false)}${team(n.a,m.a,true)}</div><div class="bench">${subs(n.h,m.h)}${subs(n.a,m.a)}${[[n.h,m.h],[n.a,m.a]].map(([x,nm])=>x.o&&x.o.length?`<div class="out"><h4>${esc(nm)} missing</h4>${esc(x.o.join(', '))}</div>`:'').join('')}</div>`
+  :`<div class="note">${end||on?'No lineups were published for this match.':'Lineups usually come about an hour before kick-off. They will show up here.'}</div>`)}
+ const s=Math.max(0,Math.floor((m.at-Date.now())/1000)),d=s/86400|0,hms=[s/3600|0,(s%3600/60)|0,s%60].map(two).join(':');
+ $('left').textContent=on||end?(m.g||[0,0]).join(' - '):s?d?d+(d>1?' days':' day'):hms:'Starting';
+ $('sub').textContent=on?mins(m):end?'Full time':s?'to kick-off':'';
+}
+const tick=()=>{document.querySelectorAll('[data-ck]').forEach(e=>{const x=M.find(m=>m.id===e.dataset.ck);if(x)e.textContent=mins(x)});one()};
+async function load(){
+ const who=location.hostname.split('.')[0],live=M.some(m=>m.s==='live'),site=location.hostname.endsWith('.github.io');
+ const from=site?[...(live?[`https://api.github.com/repos/${who}/dexpulse/contents/football.json?ref=data`]:[]),`https://raw.githubusercontent.com/${who}/dexpulse/data/football.json?t=${Math.floor(Date.now()/12e4)}`]:['football.json'];
+ for(const f of from)try{
+  const r=await fetch(f,f.includes('//api.')?{headers:{Accept:'application/vnd.github.raw+json'}}:{});if(!r.ok)continue;const d=await r.json();if(!d.matches||d.updated<updated)continue;
+  M=d.matches.map(m=>({...m,id:String(m.id),h:SHORT[m.h]||m.h,a:SHORT[m.a]||m.a,at:new Date(m.t)})).sort((a,b)=>a.at-b.at);L={};M.forEach(m=>L[m.c]=m.l||m.c);if(!L[league])league='';updated=d.updated;failed=false;
+  if(d.v&&d.v!==V&&new URLSearchParams(location.search).get('v')!==d.v){location.replace(location.pathname+'?v='+d.v+location.hash);return}
+  list();tick();return}catch{}
+ failed=!M.length;list();tick();
+}
+const close=()=>{pick='';one();scrollTo(0,keep)};let keep=0;
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){league=b.dataset.c;list()}};
+$('list').onclick=e=>{const b=e.target.closest('.m');if(b){keep=scrollY;pick=b.dataset.id;one();scrollTo(0,0)}};
+$('one').onclick=e=>{if(e.target.closest('#back'))close()};
+$('day').textContent=dayName(new Date());list();load();
+setInterval(tick,1000);setInterval(()=>document.hidden||load(),9e4);document.addEventListener('visibilitychange',()=>document.hidden||load());
+addEventListener('load',()=>{try{const w=window.Telegram?.WebApp;w?.ready();w?.expand();w?.setHeaderColor?.('#f3f5ec');w?.setBackgroundColor?.('#f3f5ec');w?.BackButton?.onClick(close)}catch{}});
+</script>
+</body>
+</html>
