@@ -85,6 +85,11 @@ header p{margin:0 0 0 auto;font-size:14px;font-weight:500}
 
 <style>
 #chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+#chips button,#list h2>span{display:flex;align-items:center;gap:8px}
+.ic{display:flex;flex:none}
+.ic svg{width:22px;height:22px;border-radius:50%;display:block}
+.ic svg+svg{margin-left:-8px;box-shadow:0 0 0 2px var(--panel)}
+#list .ic svg{width:24px;height:24px}
 #chips button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--panel);font-weight:600}
 #chips button[aria-pressed=true]{background:var(--ink);color:#1b1230}
 #list{padding:0 16px}
@@ -136,7 +141,7 @@ header p{margin:0 0 0 auto;font-size:14px;font-weight:500}
 const K={Leeds:['#fff','#1d55b8','t'],Everton:['#1747b0','#fff','t'],Brighton:['#0b5fd0','#fff','s'],'Man United':['#d8131f','#fff','t'],Arsenal:['#dc1220','#fff','v'],Ipswich:['#1f4fc4','#fff','v'],Liverpool:['#c20d22','#ffdf6b','t'],Coventry:['#7cc4f2','#fff','t'],Brentford:['#e0202b','#fff','s'],'Crystal Palace':['#1b4aa8','#d8202f','s'],'Nottm Forest':['#d81324','#fff','t'],Fulham:['#fff','#15151a','t'],Sunderland:['#e01a2a','#fff','s'],'Hull City':['#f5a01d','#15151a','s'],Bournemouth:['#d01224','#15151a','s'],'Aston Villa':['#7a1535','#9fd3f5','v'],Cagliari:['#b3122b','#14275c','h'],Genoa:['#14275c','#b3122b','h'],Torino:['#841c2c','#fff','t'],Venezia:['#17171c','#f08224','t'],Fiorentina:['#6a2aa6','#fff','t'],Lazio:['#8fd0f2','#fff','t'],Roma:['#9b1428','#f6b21c','t'],Frosinone:['#ffd92e','#1a4ba8','t'],'Rayo Vallecano':['#fff','#e01a2a','d'],'Atletico Madrid':['#d6182a','#fff','s'],Levante:['#173f94','#b0142c','s'],Valencia:['#fff','#15151a','t'],'Real Sociedad':['#1559b8','#fff','s'],Osasuna:['#c4142a','#142452','t'],Brest:['#e01a2a','#fff','t'],Marseille:['#fff','#35a8e0','t']};
 const SHORT={'Brighton Hove':'Brighton','Wolverhampton':'Wolves',Nottingham:'Nottm Forest',Atleti:'Atletico Madrid','Ipswich Town':'Ipswich','Coventry City':'Coventry','Leeds United':'Leeds','Venezia FC':'Venezia'};
 Object.assign(K,{Chelsea:['#1a3fb0','#fff','t'],'Man City':['#7cc4f2','#fff','t'],Tottenham:['#fff','#14275c','t'],Newcastle:['#17171c','#fff','s'],'West Ham':['#7a1535','#9fd3f5','v'],Wolves:['#f5a01d','#15151a','t'],'Real Madrid':['#fff','#d9b24c','t'],Barça:['#a51c44','#1b3f95','s'],Sevilla:['#fff','#d8131f','t'],'Real Betis':['#129a4e','#fff','s'],Villarreal:['#ffe13a','#1a4ba8','t'],Athletic:['#e01a2a','#fff','s'],Girona:['#d6182a','#fff','s'],Juventus:['#fff','#15151a','s'],Inter:['#1749b0','#15151a','s'],Milan:['#d0121f','#15151a','s'],Napoli:['#2b9fe6','#fff','t'],Atalanta:['#1b57b5','#15151a','s'],Bologna:['#b3122b','#14275c','s'],Udinese:['#fff','#15151a','s'],Bayern:['#d81324','#fff','t'],Dortmund:['#ffe11a','#15151a','t'],Leverkusen:['#e01a2a','#15151a','t'],'RB Leipzig':['#fff','#d8131f','t'],Frankfurt:['#17171c','#e01a2a','t'],PSG:['#14275c','#d8131f','t'],Lyon:['#fff','#1a3fb0','t'],Monaco:['#e01a2a','#fff','h'],Lille:['#d8131f','#14275c','t']});
-const V='b9ce726777';
+const V='fc3701dfef';
 Object.assign(K,{Australia:['#ffd400','#0b6b3a','t'],'New Zealand':['#17171c','#fff','t'],India:['#1f6fd6','#ff8a1f','t'],'Sri Lanka':['#14337d','#f6c21c','t'],Bangladesh:['#0b6b46','#e01a2a','t'],Pakistan:['#0f7a45','#fff','t'],England:['#14275c','#d8131f','t'],'South Africa':['#0c6a47','#ffcf2b','t'],Zimbabwe:['#d81324','#ffd400','t'],'West Indies':['#7a1030','#f6c21c','t'],Afghanistan:['#1559b8','#d8131f','t'],Ireland:['#1c8a4e','#14275c','t'],'Sydney Sixers':['#e6007e','#17171c','t'],'Sydney Thunder':['#7bd32a','#17171c','t'],'Perth Scorchers':['#f5821f','#17171c','t'],'Brisbane Heat':['#1aa7a0','#e6007e','t'],'Hobart Hurricanes':['#5b2d90','#fff','t'],'Melbourne Stars':['#0b8a3e','#fff','t'],'Melbourne Renegades':['#d8131f','#17171c','t'],'Adelaide Strikers':['#1c9be0','#14275c','t']});
 const HOME='https://dexsport.io/sports/',ORDER=['CL','PL','PD','SA','BL1','FL1'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -168,15 +173,41 @@ const mins=m=>{if(m.m==='HT')return 'HT';const now=Date.now()/1000;
  if(m.ck){const e=Math.max(0,Math.floor(now-m.ck)),end=m.hf===2?5400:2700;return e<end?ms(e):end/60+(e-end<900?'+'+ms(e-end):'+')}
  const x=/^~?(\d{1,3})'$/.exec(m.m||'');if(!x||!updated)return m.m||'';
  const was=+x[1],cap=was<=45?45:was<=90?90:120,t=was+Math.min(12,Math.max(0,Math.floor((now-updated)/60)));return t>cap?cap+"'+":t+"'"};
+// our own little round flags and sport icons for the league names (no league logos)
+const star=(x,y,s,f)=>`<path fill="${f}" transform="translate(${x} ${y}) scale(${s})" d="M0-5 1.500-1.600 5-1.500 2.300.9 3.200 4.400 0 2.400-3.200 4.400-2.300.9-5-1.500-1.500-1.600z"/>`;
+const bars=(a,b,c,v)=>v?`<path fill="${a}" d="M0 0h8v24H0z"/><path fill="${b}" d="M8 0h8v24H8z"/><path fill="${c}" d="M16 0h8v24h-8z"/>`:`<path fill="${a}" d="M0 0h24v8H0z"/><path fill="${b}" d="M0 8h24v8H0z"/><path fill="${c}" d="M0 16h24v8H0z"/>`;
+const jack='<path fill="#fff" d="M4 4h9v8H4z"/><path stroke="#c8102e" stroke-width="2" d="M8.500 3v9M3 8h10"/>';
+const F={England:'<path fill="#fff" d="M0 0h24v24H0z"/><path fill="#ce1124" d="M9.500 0h5v24h-5z"/><path fill="#ce1124" d="M0 9.500h24v5H0z"/>',
+Spain:'<path fill="#c60b1e" d="M0 0h24v24H0z"/><path fill="#ffc400" d="M0 6.500h24v11H0z"/>',Italy:bars('#009246','#fff','#ce2b37',1),Germany:bars('#111','#d00','#ffce00'),France:bars('#0a2a8c','#fff','#ef4135',1),
+India:bars('#ff9933','#fff','#138808')+'<circle cx="12" cy="12" r="2.700" fill="none" stroke="#000080" stroke-width="1.200"/>',
+Bangladesh:'<path fill="#006a4e" d="M0 0h24v24H0z"/><circle cx="11.500" cy="12" r="6" fill="#f42a41"/>',
+Pakistan:'<path fill="#fff" d="M0 0h6v24H0z"/><path fill="#01411c" d="M6 0h18v24H6z"/><circle cx="14" cy="12.500" r="5" fill="#fff"/><circle cx="15.800" cy="11.200" r="4.400" fill="#01411c"/>'+star(17.5,9,.4,'#fff'),
+Australia:'<path fill="#00247d" d="M0 0h24v24H0z"/>'+jack+star(9,17.5,.65,'#fff')+star(17.5,6.5,.45,'#fff')+star(15,12.5,.45,'#fff')+star(20,11.5,.45,'#fff')+star(17.5,18,.45,'#fff'),
+'New Zealand':'<path fill="#00247d" d="M0 0h24v24H0z"/>'+jack+[[17.5,6],[14.5,12],[20.2,11],[17.5,18]].map(([x,y])=>star(x,y,.6,'#fff')+star(x,y,.4,'#c8102e')).join(''),
+'South Africa':'<path fill="#e03c31" d="M0 0h24v12H0z"/><path fill="#001489" d="M0 12h24v12H0z"/><path fill="none" stroke="#fff" stroke-width="8.500" d="M0 1l11 11L0 23M10 12h14"/><path fill="#ffb81c" d="M0 4.500 7.500 12 0 19.500z"/><path fill="none" stroke="#007749" stroke-width="5" d="M0 1l11 11L0 23M10 12h14"/><path fill="#111" d="M0 7 5 12 0 17z"/>',
+Zimbabwe:['#319208','#ffd200','#de2010','#111','#de2010','#ffd200','#319208'].map((c,i)=>`<path fill="${c}" d="M0 ${i*3.43}h24v3.500H0z"/>`).join('')+'<path fill="#fff" d="M0 1 11 12 0 23z"/>'+star(5,12,.7,'#de2010'),
+'Sri Lanka':'<path fill="#ffb700" d="M0 0h24v24H0z"/><path fill="#00534e" d="M2 3h4v18H2z"/><path fill="#eb7400" d="M6 3h4v18H6z"/><path fill="#8d153a" d="M11 3h11v18H11z"/>'+star(16.5,12,.9,'#ffb700'),
+cup:'<path fill="#2a2147" d="M0 0h24v24H0z"/><path fill="#ffd23e" d="M8 5h8v5a4 4 0 0 1-3 3.900V16h2.500v2.500h-7V16H11v-2.100A4 4 0 0 1 8 10z"/><path fill="none" stroke="#ffd23e" stroke-width="1.400" d="M8 6.500H5.200c0 3 1 4.500 3.300 4.700M16 6.500h2.800c0 3-1 4.500-3.300 4.700"/>',
+bat:'<path fill="#1f8a5b" d="M0 0h24v24H0z"/><path stroke="#ffe0a3" stroke-width="4.500" stroke-linecap="round" d="m9 15 5-5"/><path stroke="#fff" stroke-width="1.800" stroke-linecap="round" d="m15.500 8.500 2.500-2.500"/><circle cx="16.500" cy="16" r="2.500" fill="#e5383b"/>',
+Basketball:'<path fill="#f0812b" d="M0 0h24v24H0z"/><path fill="none" stroke="#3b1a06" stroke-width="1.500" d="M12 0v24M0 12h24M4 1.500c5 6 5 15 0 21M20 1.500c-5 6-5 15 0 21"/>',
+NHL:'<path fill="#dff1ff" d="M0 0h24v24H0z"/><path fill="none" stroke="#1b2a49" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" d="M17 4.500 11.500 16H6.500"/><ellipse cx="16.500" cy="17.500" rx="3" ry="1.700" fill="#111"/>',
+Tennis:'<path fill="#cfe83a" d="M0 0h24v24H0z"/><path fill="none" stroke="#fff" stroke-width="2" d="M4 1c6 7 6 15 0 22M20 1c-6 7-6 15 0 22"/>',
+'Dota 2':'<path fill="#7a1f2b" d="M0 0h24v24H0z"/><path stroke="#fff" stroke-width="1.900" stroke-linecap="round" d="m6.500 6 10 11M17.500 6l-10 11M14 17.500l4-3.500M10 17.500 6 14"/>',
+CS2:'<path fill="#24304a" d="M0 0h24v24H0z"/><g fill="none" stroke="#ffb23e" stroke-width="1.700"><circle cx="12" cy="12" r="5"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/></g>'};
+const HOMEOF={PL:'England',ELC:'England',PD:'Spain',SA:'Italy',BL1:'Germany',FL1:'France','Big Bash':'Australia','Super Smash':'New Zealand',CSA:'South Africa',SA20:'South Africa','Vijay Hazare':'India',Ranji:'India','Indian Premier':'India','Syed Mushtaq':'India','Bangladesh Premier':'Bangladesh','Pakistan Super':'Pakistan','Sheffield Shield':'Australia'};
+const icon=c=>{const s=String(c);let a;if(F[s])a=[s];else if(s.startsWith('x:'))a=[s.split(':')[1]];
+ else if(s.startsWith('c:')){const n=s.slice(2);a=Object.keys(F).filter(k=>n.includes(k)).sort((x,y)=>n.indexOf(x)-n.indexOf(y)).slice(0,2);if(!a.length)a=Object.keys(HOMEOF).filter(k=>k.length>3&&n.includes(k)||k.length===3&&n.startsWith(k+' ')).map(k=>HOMEOF[k]).slice(0,1);if(!a.length)a=['bat']}
+ else a=[HOMEOF[s]||'cup'];
+ return `<span class="ic" aria-hidden="true">${a.map(k=>`<svg viewBox="0 0 24 24">${F[k]||F.cup}</svg>`).join('')}</span>`};
 function draw(){
  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const mine=M.filter(m=>view==='live'?m.s==='live':view==='fav'?fav.has(m.id):(m.k||'f')===KIND[view]);
  const rank=c=>{const i=ORDER.indexOf(c);return i>=0?i:c.startsWith('x:')?70+SPORTS.indexOf(c.split(':')[1]):c.startsWith('c:')?(M.some(m=>m.c===c&&m.b)?50:60):40};
  const codes=[...new Set(mine.map(m=>m.c))].sort((a,b)=>rank(a)-rank(b));
- $('chips').innerHTML=[['','All'],...(view==='more'?SPORTS.filter(s=>mine.some(m=>m.sp===s)).map(s=>[s,s]):codes.map(c=>[c,L[c]]))].map(([c,t])=>`<button data-c="${esc(c)}" aria-pressed="${c===league}">${esc(t)}</button>`).join('');
+ $('chips').innerHTML=[['','All'],...(view==='more'?SPORTS.filter(s=>mine.some(m=>m.sp===s)).map(s=>[s,s]):codes.map(c=>[c,L[c]]))].map(([c,t])=>`<button data-c="${esc(c)}" aria-pressed="${c===league}">${c?icon(c):''}${esc(t)}</button>`).join('');
  const src=mine.filter(m=>!league||(view==='more'?m.sp:m.c)===league);
  const days=[...new Set(src.map(m=>dayOf(m.at)))];
- const out=days.map(d=>{const day=src.filter(m=>dayOf(m.at)===d);return (view!=='live'?`<h3>${dayName(day[0].at)}</h3>`:'')+codes.map(c=>{const g=day.filter(m=>m.c===c);return g.length?`<h2>${esc(c.startsWith('x:')&&c.split(':')[1]!==L[c]&&view!=='more'?c.split(':')[1]+', '+L[c]:L[c])}<a href="${esc(url(g.length===1?g[0].u:(g.find(m=>/tournaments|(cricket|basketball|hockey|tennis|dota2|csgo)\/$/.test(m.u))||{u:HOME}).u))}" target="_blank" rel="noopener">Bet on Dexsport</a></h2>`+g.map(row).join(''):''}).join('')}).join('');
+ const out=days.map(d=>{const day=src.filter(m=>dayOf(m.at)===d);return (view!=='live'?`<h3>${dayName(day[0].at)}</h3>`:'')+codes.map(c=>{const g=day.filter(m=>m.c===c);return g.length?`<h2><span>${icon(c)}${esc(c.startsWith('x:')&&c.split(':')[1]!==L[c]&&view!=='more'?c.split(':')[1]+', '+L[c]:L[c])}</span><a href="${esc(url(g.length===1?g[0].u:(g.find(m=>/tournaments|(cricket|basketball|hockey|tennis|dota2|csgo)\/$/.test(m.u))||{u:HOME}).u))}" target="_blank" rel="noopener">Bet on Dexsport</a></h2>`+g.map(row).join(''):''}).join('')}).join('');
  const no=!M.length?(failed?['Could not load matches','Check your internet and open again.']:updated?['No big matches today or tomorrow','New matches will show up here.']:['Loading matches…','']):view==='fav'?['No saved matches yet','Tap the star next to a match to save it here.']:view==='more'?['No matches here right now','New matches will show up here.']:view==='cric'?['No cricket matches right now','New matches will show up here.']:view==='live'?['No live matches right now','Scores appear here once a match starts.']:['No matches in this league now','Pick another league above.'];
  queueMicrotask(hero);$('list').innerHTML=(out||`<div class="empty"><b>${no[0]}</b>${no[1]}</div>`);
 }
